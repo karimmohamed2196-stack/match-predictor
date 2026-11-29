@@ -853,9 +853,10 @@ function lvIs(a,b){if(!a||!b)return false;var x=lvTk(a),y=lvTk(b);return lvSub(x
 function lvCls(L){return L&&L.st==="FINISHED"?"rel":"rel live"}
 function lvTxt(L){if(!L)return"● جارية";if(L.st==="FINISHED")return"انتهت";if(L.st==="PAUSED")return"● استراحة";return"● "+(L.mn?L.mn+"'":"جارية")}
 function vsH(f){var k=fk(f),L=LIVEM[k];return L?'<b class="lvs" dir="ltr" data-lv="'+esc(k)+'">'+L.sh+' - '+L.sa+'</b>':'<b data-lv="'+esc(k)+'">VS</b>'}
+function lvChip(f){var k=fk(f),L=LIVEM[k];return'<b class="lv-chip" dir="ltr" data-lv="'+esc(k)+'">'+(L?L.sh+" - "+L.sa:"")+'</b>'}
 function lvPaint(){
   var a=document.querySelectorAll("[data-lv]"),i,e,L;
-  for(i=0;i<a.length;i++){e=a[i];L=LIVEM[e.getAttribute("data-lv")];if(L){e.textContent=L.sh+" - "+L.sa;e.className="lvs";e.setAttribute("dir","ltr")}}
+  for(i=0;i<a.length;i++){e=a[i];L=LIVEM[e.getAttribute("data-lv")];if(L){e.textContent=L.sh+" - "+L.sa;e.classList.add("lvs");e.setAttribute("dir","ltr")}}
   a=document.querySelectorAll("[data-lk]");
   for(i=0;i<a.length;i++){e=a[i];L=LIVEM[e.getAttribute("data-lk")];if(L){e.textContent=lvTxt(L);e.className=lvCls(L)}}
 }
@@ -959,7 +960,7 @@ function rnd1(F){var by={},ord=[],o=[];F.forEach(function(f){if(!by[f[0]]){by[f[
 function heroes(F){var h=leagues().map(function(c){return hero(F.filter(function(f){return f[0]===c}))}).join("");return h?'<div class="day">أبرز الماتشات • اسحب للدوري التالي</div><div class="tops" data-noswipe>'+h+'</div>':""}
 function hero(F){F=rnd1(F);if(!F.length)return"";var bi=0,bq=-1e9;F.forEach(function(f,i){var o=mat(f[0],f[2],f[3]);if(!o)return;var q=o.H[0]-o.H[1]+o.A[0]-o.A[1];if(q>bq){bq=q;bi=i}});
   var f=F[bi],o=pr(f[0],f[2],f[3],false,fk(f));if(!o)return"";var p=f[1].split(" "),day=(DAY[p[0]]||p[0])+" "+p[1]+" "+(MON[p[2]]||p[2]);
-  return'<section class="hero"><div class="hk">🔥 أبرز ماتش <span>'+esc(NAMES[f[0]]||f[0])+'</span></div><div class="hm"><div class="tm">'+logo(f[2])+esc(tn(f[2]))+'</div><div class="hc"><b>'+esc(p[3]||"")+'</b><small>'+esc(day)+'</small></div><div class="tm">'+logo(f[3])+esc(tn(f[3]))+'</div></div><div class="od">'+odH(o,fk(f))+'</div><button class="go hb" data-i="'+bi+'" data-k="'+esc(fk(f))+'">عرض التحليل الكامل ›</button></section>'}
+  return'<section class="hero"><div class="hk">🔥 أبرز ماتش <span>'+esc(NAMES[f[0]]||f[0])+'</span></div><div class="hm"><div class="tm">'+logo(f[2])+esc(tn(f[2]))+'</div><div class="hc">'+(function(){var k=fk(f),L=LIVEM[k];return'<b'+(L?' class="lvs" dir="ltr"':"")+' data-lv="'+esc(k)+'">'+(L?L.sh+" - "+L.sa:esc(p[3]||""))+'</b>'})()+'<small>'+esc(day)+'</small>'+(LIVEM[fk(f)]?rel(f):"")+'</div><div class="tm">'+logo(f[3])+esc(tn(f[3]))+'</div></div><div class="od">'+odH(o,fk(f))+'</div><button class="go hb" data-i="'+bi+'" data-k="'+esc(fk(f))+'">عرض التحليل الكامل ›</button></section>'}
 $("list").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".hb");if(!b)return;var k=b.getAttribute("data-k")||"";
  function find(){var a=$("list").querySelectorAll(".fav");for(var i=0;i<a.length;i++){if(a[i].getAttribute("data-k")===k)return a[i].closest(".m")}return null}
  var m=find();if(!m&&k){try{setLeague(k.split("|")[0])}catch(x){}m=find()}
@@ -1985,11 +1986,11 @@ function tmx(f){return f[1].split(" ")[3]||""}
 function upc6(){var r=[];(D._fix||[]).forEach(function(f){if(leagues().indexOf(f[0])<0||past(f)||kick(f)===null)return;var o=pr(f[0],f[2],f[3],false,fk(f));if(o)r.push({f:f,o:o,t:kick(f)})});return r.sort(function(a,b){return a.t-b.t})}
 function dlab(f){var p=f[1].split(" ");return dpl(f).replace(" • ","")||(p[1]+" "+(MON[p[2]]||p[2]))}
 function row(x,d0){var f=x.f,o=x.o,m=Math.max(o.w,o.d,o.l),t=o.w===m?"فوز "+tn(f[2]):o.l===m?"فوز "+tn(f[3]):"تعادل";
- return '<div class="hv-r" role="button" tabindex="0" data-k="'+esc(fk(f))+'"><span class="hv-t">'+esc(tmx(f))+(d0&&cd(x.t)!==d0?'<small>'+esc(dlab(f))+'</small>':'')+'</span><span class="hv-m"><span class="hv-n">'+logo(f[2])+'<i>'+esc(tn(f[2]))+'</i></span><span class="hv-n">'+logo(f[3])+'<i>'+esc(tn(f[3]))+'</i></span></span><span class="hv-p'+(m>=.65?' hi':'')+'"><b>'+Math.round(m*100)+'%</b><small>'+esc(t)+'</small></span></div>'}
+ return '<div class="hv-r" role="button" tabindex="0" data-k="'+esc(fk(f))+'"><span class="hv-t">'+esc(tmx(f))+lvChip(f)+(d0&&cd(x.t)!==d0?'<small>'+esc(dlab(f))+'</small>':'')+'</span><span class="hv-m"><span class="hv-n">'+logo(f[2])+'<i>'+esc(tn(f[2]))+'</i></span><span class="hv-n">'+logo(f[3])+'<i>'+esc(tn(f[3]))+'</i></span></span><span class="hv-p'+(m>=.65?' hi':'')+'"><b>'+Math.round(m*100)+'%</b><small>'+esc(t)+'</small></span></div>'}
 function relT(ms){var d=ms-Date.now();if(d<=0)return"🔴 جارية";var h=Math.floor(d/36e5),m=Math.round(d%36e5/6e4);return d<36e5?"⏱ بعد "+Math.max(1,Math.round(d/6e4))+" د":d<864e5?"⏱ بعد "+h+" س"+(m?" "+m+" د":""):""}
  function hero(x){var f=x.f,o=x.o,m=Math.max(o.w,o.d,o.l),t=o.w===m?"فوز "+tn(f[2]):o.l===m?"فوز "+tn(f[3]):"تعادل",rl=relT(x.t);
   function sg(v,l){return '<i'+(v===m?' class="mx"':'')+' style="flex:'+Math.max(v,.14).toFixed(2)+'">'+(v>=.2?l+' ':'')+Math.round(v*100)+'%</i>'}
-  return '<div class="hv-hero" role="button" tabindex="0" data-k="'+esc(fk(f))+'"><div class="hv-hk"><span>'+esc(NAMES[f[0]]||f[0])+'</span><span>'+(rl?'<em class="hv-rel">'+rl+'</em> ':'')+esc(dlab(f)+" • "+tmx(f))+'</span></div><div class="hv-hb"><span class="hv-m"><span class="hv-n">'+logo(f[2])+'<i>'+esc(tn(f[2]))+'</i></span><span class="hv-n">'+logo(f[3])+'<i>'+esc(tn(f[3]))+'</i></span></span><span class="hv-p'+(m>=.65?' hi':'')+'"><b>'+Math.round(m*100)+'%</b><small>'+esc(t)+'</small></span></div><div class="hv-bar" dir="rtl">'+sg(o.w,"م")+sg(o.d,"ت")+sg(o.l,"ض")+'</div><div class="hv-go">التحليل الكامل ‹</div></div>'}
+  return '<div class="hv-hero" role="button" tabindex="0" data-k="'+esc(fk(f))+'"><div class="hv-hk"><span>'+esc(NAMES[f[0]]||f[0])+'</span><span>'+lvChip(f)+(rl?'<em class="hv-rel">'+rl+'</em> ':'')+esc(dlab(f)+" • "+tmx(f))+'</span></div><div class="hv-hb"><span class="hv-m"><span class="hv-n">'+logo(f[2])+'<i>'+esc(tn(f[2]))+'</i></span><span class="hv-n">'+logo(f[3])+'<i>'+esc(tn(f[3]))+'</i></span></span><span class="hv-p'+(m>=.65?' hi':'')+'"><b>'+Math.round(m*100)+'%</b><small>'+esc(t)+'</small></span></div><div class="hv-bar" dir="rtl">'+sg(o.w,"م")+sg(o.d,"ت")+sg(o.l,"ض")+'</div><div class="hv-go">التحليل الكامل ‹</div></div>'}
  function groups(L,open,d0){var G={},O=[];L.forEach(function(x){var c=x.f[0];if(!G[c]){G[c]=[];O.push(c)}G[c].push(x)});O.sort(function(a,b){return lp(a)-lp(b)});
  return O.map(function(c,i){var a=G[c];return '<details class="hv-g"'+(i<open?' open':'')+'><summary><span>'+esc(NAMES[c]||c)+'</span><em>'+a.length+'</em></summary>'+a.slice(0,4).map(function(x){return row(x,d0)}).join("")+(a.length>4?'<button class="hv-more" data-hm="lg:'+c+'">عرض كل المباريات ('+a.length+') ‹</button>':'')+'</details>'}).join("")}
 window.hv6=function(){var U=upc6();if(!U.length)return '<p class="mut" style="padding:14px">مفيش مباريات قادمة دلوقتي. التطبيق بيتحدّث لوحده وأول ما تنزل المواعيد هتظهر هنا.</p>';
@@ -2263,6 +2264,15 @@ html:root :is(.m:not(.open),.hero) .od small,html:root .hvg-pk small{font-size:1
 html:root :is(.m:not(.open),.hero) .od b{font-size:15px;font-weight:800}
 html:root .m:not(.open) .u4b{min-height:32px;margin:0 12px 10px;width:calc(100% - 24px);font-size:12.5px;font-weight:700}
 html:root .card+.card,html:root .card+.xc,html:root .xc+.card{margin-top:10px!important}
+html:root .lv-chip{display:inline-block;font-weight:800;font-size:13px;color:#1c1600;background:#ffd83d;border-radius:8px;padding:1px 8px;margin-top:2px;font-variant-numeric:tabular-nums}
+html:root .lv-chip,html:root .hero .hc b.lvs{direction:ltr!important;unicode-bidi:isolate-override!important}
+html:root .lv-chip:empty{display:none}
+html:root .hv-hk .lv-chip{font-size:12px;margin:0 0 0 4px;padding:0 7px;vertical-align:middle}
+html:root .hv-hk{white-space:nowrap}
+html:root .hv-t .lv-chip{display:block;width:max-content;font-size:12px;padding:0 6px}
+html:root .hv-t .lv-chip:empty{display:none}
+html:root .hero .hc b.lvs{font-size:24px;color:#ffd83d;display:block}
+html:root .hero .hc .rel.live,html:root .hero .hc small.rel{display:block;color:#ff8a76;font-weight:700}
 </style>
 </body>
 </html>
