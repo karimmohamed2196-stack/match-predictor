@@ -1998,7 +1998,7 @@ window.hv6=function(){var U=upc6();if(!U.length)return '<p class="mut" style="pa
  var now=Date.now(),d0=cd(U[0].t),d1=cd(U[0].t+864e5),A=U.filter(function(x){return cd(x.t)===d0}),B=U.filter(function(x){return cd(x.t)===d1}),isT=d0===cd(now),h=12,dt="";
  try{h=+new Date().toLocaleString("en-GB",{hour:"2-digit",hour12:false,timeZone:"Africa/Cairo"});dt=new Date().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long",timeZone:"Africa/Cairo"})}catch(e){}
  var NX=U.filter(function(x){return x.t>now})[0]||U[0],g=h>=5&&h<12?"صباح الخير":h>=12&&h<17?"نهارك سعيد":h>=17&&h<22?"مساء الخير":"سهرة حلوة",by={};
- A.concat(B).forEach(function(x){var c=x.f[0];x.s=Math.max(0,24-lp(c))*2+(x.o.H[0]-x.o.H[1]+x.o.A[0]-x.o.A[1])*4;if(!by[c]||x.s>by[c].s)by[c]=x});
+ A.forEach(function(x){var c=x.f[0];x.s=Math.max(0,24-lp(c))*2+(x.o.H[0]-x.o.H[1]+x.o.A[0]-x.o.A[1])*4;if(!by[c]||x.s>by[c].s)by[c]=x});
  var HS=Object.keys(by).map(function(c){return by[c]}).sort(function(a,b){return b.s-a.s}).slice(0,5),s='';
  s+='<div class="hv-top"><div class="hv-hi">'+g+'</div><div class="hv-dt">'+esc(dt)+'</div></div>';
  s+='<div class="hv-st"><button class="hv-s" data-hm="'+(isT?'lg:TODAY':'all')+'"><b>'+A.length+'</b><small>'+(isT?'مباراة اليوم ‹':'أقرب مباريات ‹')+'</small></button><div class="hv-s"><b id="hcd" dir="ltr" data-t="'+NX.t+'">'+hxFmt(NX.t-now)+'</b><small>لأقرب مباراة</small></div><div class="hv-s"><b>'+Math.round(Math.max.apply(null,A.map(function(x){return Math.max(x.o.w,x.o.d,x.o.l)}))*100)+'%</b><small>أقوى توقع</small></div></div>';
