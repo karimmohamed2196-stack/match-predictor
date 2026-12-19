@@ -69,7 +69,7 @@ def fit(M, today):
     mu, ha, att, df = p[0], p[1], p[2:2+T], p[2+T:]
     lh, la = np.exp(mu + ha + att[hi] + df[ai]), np.exp(mu + att[ai] + df[hi])
     best, rho = -1e18, 0.0
-    for r in np.arange(-0.2, 0.2001, 0.02):                              # تصحيح Dixon-Coles للنتائج المنخفضة
+    for r in np.arange(-0.2, 0.0501, 0.02):                              # تصحيح Dixon-Coles للنتائج المنخفضة
         tau = np.ones(len(M)); a0, a1, b0, b1 = (hg == 0) & (ag == 0), (hg == 0) & (ag == 1), (hg == 1) & (ag == 0), (hg == 1) & (ag == 1)
         tau[a0] = 1 - lh[a0]*la[a0]*r; tau[a1] = 1 + lh[a1]*r; tau[b0] = 1 + la[b0]*r; tau[b1] = 1 - r
         if (tau <= 0).any(): continue
@@ -86,7 +86,9 @@ def main():
     ap.add_argument("--local"); ap.add_argument("--days", type=int, default=1000); ap.add_argument("--min-matches", type=int, default=60)
     ap.add_argument("--today"); a = ap.parse_args()
     today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
-    d = json.load(open(a.data, encoding="utf8")); codes = a.only.split(",") if a.only else list(LEAGUES)
+    d = json.load(open(a.data, encoding="utf8")); global XI, RIDGE
+    cfg = d.get("_cfg") or {}; XI = cfg.get("xi", XI); RIDGE = cfg.get("ridge", RIDGE); print("model config used:", {"xi": XI, "ridge": RIDGE})
+    codes = a.only.split(",") if a.only else list(LEAGUES)
     fixrows = {k: get(k, u, a.local) for k, u in FIX_URLS.items()}; fixrows = [r for v in fixrows.values() for r in v]
     have = {(f[0], f[2], f[3]) for f in d.get("_fix", [])}; newfix, report = [], []
     for code in codes:

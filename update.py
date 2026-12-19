@@ -114,9 +114,9 @@ def bucket(edges, v):
         if edges[i] <= v < edges[i+1]: return i
     return len(edges)-2
 
-XIS = [0.0010, 0.0018, 0.0030]      # time-decay candidates (per day)
-KS = [0.80, 0.90, 1.00, 1.10, 1.20, 1.30]   # global strength scale (<1 = less extreme probabilities); the app clamps k to 0.6-1.3
-RIDGES = [0.15, 0.40, 1.00]          # ridge strength on attack/defence (lower = teams may differ more; was fixed at 1.0)
+XIS = [0.0003, 0.0006, 0.0010, 0.0018, 0.0030]      # time-decay candidates (per day); the last run picked 0.0010 = old lower edge, so lower values were added
+KS = [0.80, 0.90, 1.00, 1.10, 1.20, 1.30, 1.40, 1.50]   # global strength scale (<1 = less extreme probabilities); the app clamps k to 0.6-2.0; last run picked 1.30 = old upper edge
+RIDGES = [0.40, 1.00, 2.00, 4.00]          # ridge strength on attack/defence; the last run picked 1.00 = old upper edge, so higher values were added (0.15 never won)
 DEFAULT = (0.0018, 1.00, 1.00)       # (xi, ridge, k)
 DEFCFG = {"xi": 0.0018, "ridge": 1.0, "k": 1.0}
 
@@ -147,6 +147,8 @@ def backtest(data, today, weeks=16, min_train=300):
     bv, bc = min(ok)
     if ds is None or bv > ds - 0.001: bc = DEFAULT          # not clearly better: keep the default
     xi, rg, k = bc
+    edge = [nm for nm, v, g in (("xi", xi, XIS), ("ridge", rg, RIDGES), ("k", k, KS)) if v in (min(g), max(g))]
+    print("tuning result:", bc, "| default score:", ds, "| best score:", bv, "| at grid edge:", edge or "none")
     hits = n = 0; R = B = 0.0; byw = {}
     cf = [[0,0] for _ in CONF_EDGES[:-1]]; dcf = [[0,0] for _ in DC_EDGES[:-1]]
     mk = {q: [0,0] for q in ("dc","o15","o25","btts")}
