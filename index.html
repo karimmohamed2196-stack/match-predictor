@@ -864,8 +864,8 @@ function lvPaint(){
 function lvApply(arr){
   var M={};
   arr.forEach(function(L){(D._fix||[]).forEach(function(f){
-    if(f[0]!==L.c)return;
-    var k=kick(f);if(k!==null&&Math.abs(k-Date.parse(L.u))>144e5)return;
+    var k=kick(f);if(f[0]!==L.c&&(k===null||Math.abs(k-Date.parse(L.u))>72e5))return;
+    if(k!==null&&Math.abs(k-Date.parse(L.u))>144e5)return;
     if((lvIs(f[2],L.hn)||lvIs(f[2],L.hs))&&(lvIs(f[3],L.an)||lvIs(f[3],L.ans)))M[fk(f)]=L})});
   LIVEM=M;lvPaint();
 }
@@ -2301,9 +2301,9 @@ html:root .m.open :is(input,select,textarea){background:rgba(0,0,0,.28);color:#f
 .lvx{border:1px solid var(--bd);border-radius:18px;padding:12px 14px;margin:10px 0}.lvx>summary{list-style:none;cursor:pointer}.lvx>summary::-webkit-details-marker{display:none}.lvh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.lvt{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;font-size:15px}.lvt .lvs{font-size:22px;background:#ffd83d;color:#1c1600;border-radius:10px;padding:2px 12px}.lvev{margin-top:10px;border-top:1px solid var(--bd);padding-top:8px}.lve{display:flex;gap:10px;padding:5px 0;font-size:14px}.lve b{min-width:38px;color:var(--mut)}.lve.a{flex-direction:row-reverse;text-align:left}.tab .lvn{background:#e5342d;color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-inline-start:4px}
 </style>
 <script>(function(){
-function lvEvH(L){var E=L&&L.ev;if(!E||!E.length)return'<p class="mut" style="margin:8px 0 0">الأحداث التفصيلية (الأهداف والبطاقات) هتظهر هنا أول ما تتوفر.</p>';var IC={goal:"⚽",pen:"⚽",own:"⚽",yellow:"🟨",red:"🟥",sub:"🔁",var:"📺"};return'<div class="lvev">'+E.slice().sort(function(a,b){return(parseInt(b.m)||0)-(parseInt(a.m)||0)}).map(function(e){return'<div class="lve'+(e.s==="a"?" a":"")+'"><b dir="ltr">'+esc(String(e.m==null?"":e.m))+"'</b><span>"+(IC[e.t]||"•")+" "+esc(e.p||"")+(e.t==="own"?" (عكسي)":"")+"</span></div>"}).join("")+"</div>"}
+function lvEvH(L){if(L&&L.fb)return'<p class="mut" style="margin:8px 0 0">المباراة بدأت حسب الموعد، والنتيجة اللحظية لسه مش واصلة من مصدر البيانات.</p>';var E=L&&L.ev;if(!E||!E.length)return'<p class="mut" style="margin:8px 0 0">الأحداث التفصيلية (الأهداف والبطاقات) هتظهر هنا أول ما تتوفر.</p>';var IC={goal:"⚽",pen:"⚽",own:"⚽",yellow:"🟨",red:"🟥",sub:"🔁",var:"📺"};return'<div class="lvev">'+E.slice().sort(function(a,b){return(parseInt(b.m)||0)-(parseInt(a.m)||0)}).map(function(e){return'<div class="lve'+(e.s==="a"?" a":"")+'"><b dir="ltr">'+esc(String(e.m==null?"":e.m))+"'</b><span>"+(IC[e.t]||"•")+" "+esc(e.p||"")+(e.t==="own"?" (عكسي)":"")+"</span></div>"}).join("")+"</div>"}
 function lvCard(x){var k=fk(x.f),L=x.L;return'<details class="lvx"'+(L.st!=="FINISHED"?" open":"")+'><summary><div class="lvh"><small class="mut">'+esc(NAMES[x.f[0]]||x.f[0])+'</small><span class="'+lvCls(L)+'" data-lk="'+esc(k)+'">'+esc(lvTxt(L))+'</span></div><div class="lvt"><b>'+esc(tn(x.f[2]))+'</b><b class="lvs" dir="ltr" data-lv="'+esc(k)+'">'+L.sh+" - "+L.sa+'</b><b>'+esc(tn(x.f[3]))+'</b></div></summary>'+lvEvH(L)+'</details>'}
-window.liveView=function(){var rows=[],now=Date.now();(D._fix||[]).forEach(function(f){var L=LIVEM[fk(f)];if(L)rows.push({f:f,L:L})});rows.sort(function(a,b){return(kick(a.f)||0)-(kick(b.f)||0)});
+window.liveView=function(){var rows=[],now=Date.now();(D._fix||[]).forEach(function(f){var L=LIVEM[fk(f)];if(!L){var kt=kick(f);if(kt!==null&&kt<=now&&now<kt+72e5)L={sh:"-",sa:"-",st:"LIVE",mn:null,ev:null,fb:1}}if(L)rows.push({f:f,L:L})});rows.sort(function(a,b){return(kick(a.f)||0)-(kick(b.f)||0)});
 var live=rows.filter(function(x){return x.L.st!=="FINISHED"}),done=rows.filter(function(x){return x.L.st==="FINISHED"}).reverse();
 var s='<div class="hv-h"><span>🔴 مباريات مباشرة</span><small>'+live.length+' جارية</small></div>';
 if(!live.length){var nx=(D._fix||[]).filter(function(f){var k=kick(f);return k!==null&&k>now}).sort(function(a,b){return kick(a)-kick(b)})[0];s+='<p class="mut" style="padding:10px 4px">مفيش مباريات جارية دلوقتي.'+(nx?' أقرب مباراة: <b>'+esc(tn(nx[2]))+" × "+esc(tn(nx[3]))+"</b> • "+esc(nx[1]):"")+"</p>"}
@@ -2311,7 +2311,7 @@ s+=live.map(lvCard).join("");if(done.length)s+='<div class="hv-h"><span>انته
 var l=document.getElementById("list");l.innerHTML=s;l.F=[];setTimeout(function(){try{lvLoad()}catch(e){}},0)};
 var _list=list;list=function(){if(cur==="LIVE"){liveView();return}return _list.apply(this,arguments)};
 var _lva=lvApply;lvApply=function(a){_lva.apply(this,arguments);if(cur==="LIVE")liveView();try{tabs()}catch(e){}};
-var _tabs=tabs;tabs=function(){_tabs.apply(this,arguments);var T=document.getElementById("tabs"),h=T&&T.querySelector('.tab[data-k="HOME"]');if(!h||T.querySelector('.tab[data-k="LIVE"]'))return;var n=0,k;for(k in LIVEM)if(LIVEM[k]&&LIVEM[k].st!=="FINISHED")n++;var b=document.createElement("button");b.className="tab"+(cur==="LIVE"?" on":"");b.setAttribute("data-k","LIVE");b.innerHTML="🔴 مباشر"+(n?' <span class="lvn">'+n+"</span>":"");h.parentNode.insertBefore(b,h.nextSibling)};
+var _tabs=tabs;tabs=function(){_tabs.apply(this,arguments);var T=document.getElementById("tabs"),h=T&&T.querySelector('.tab[data-k="HOME"]');if(!h||T.querySelector('.tab[data-k="LIVE"]'))return;var n=0,k,now=Date.now();for(k in LIVEM)if(LIVEM[k]&&LIVEM[k].st!=="FINISHED")n++;(D._fix||[]).forEach(function(f){if(LIVEM[fk(f)])return;var kt=kick(f);if(kt!==null&&kt<=now&&now<kt+72e5)n++});var b=document.createElement("button");b.className="tab"+(cur==="LIVE"?" on":"");b.setAttribute("data-k","LIVE");b.innerHTML="🔴 مباشر"+(n?' <span class="lvn">'+n+"</span>":"");h.parentNode.insertBefore(b,h.nextSibling)};
 try{tabs();if(cur==="LIVE")liveView()}catch(e){}
 })();</script>
 </body>
