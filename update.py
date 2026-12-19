@@ -47,7 +47,7 @@ def load_league(code, today):
 def est_rho(lh, la, gh, ga, w):
     best, bl = 0.0, -1e18
     m00=(gh==0)&(ga==0); m01=(gh==0)&(ga==1); m10=(gh==1)&(ga==0); m11=(gh==1)&(ga==1)
-    for r in np.arange(-0.2, 0.0501, 0.02):
+    for r in np.arange(-0.3, 0.0501, 0.02):
         t = np.ones_like(lh)
         t[m00]=1-lh[m00]*la[m00]*r; t[m01]=1+lh[m01]*r; t[m10]=1+la[m10]*r; t[m11]=1-r
         if (t <= 0).any(): continue
@@ -84,7 +84,7 @@ def sw(n): return min(1.0, (n/(n+20))/0.75)          # same small-sample shrinka
 def grid(lh, la, rho):
     k = np.arange(N); lg = np.array([math.lgamma(i+1) for i in k])
     p = np.exp(-lh+k*np.log(lh)-lg); q = np.exp(-la+k*np.log(la)-lg); M = np.outer(p, q)
-    M[0,0]*=1-lh*la*rho; M[0,1]*=1+lh*rho; M[1,0]*=1+la*rho; M[1,1]*=1-rho
+    M[0,0]*=max(1-lh*la*rho,0.0); M[0,1]*=max(1+lh*rho,0.0); M[1,0]*=max(1+la*rho,0.0); M[1,1]*=max(1-rho,0.0)
     return M / M.sum()
 
 def wdl(lh, la, rho):
@@ -114,7 +114,7 @@ def bucket(edges, v):
         if edges[i] <= v < edges[i+1]: return i
     return len(edges)-2
 
-XIS = [0.0003, 0.0006, 0.0010, 0.0018, 0.0030]      # time-decay candidates (per day); the last run picked 0.0010 = old lower edge, so lower values were added
+XIS = [0.0, 0.0001, 0.0003, 0.0006, 0.0010, 0.0018, 0.0030]      # time-decay candidates (per day); the the second run picked 0.0003 = lower edge again, so 0 and 0.0001 (almost no decay) were added
 KS = [0.80, 0.90, 1.00, 1.10, 1.20, 1.30, 1.40, 1.50]   # global strength scale (<1 = less extreme probabilities); the app clamps k to 0.6-2.0; last run picked 1.30 = old upper edge
 RIDGES = [0.40, 1.00, 2.00, 4.00]          # ridge strength on attack/defence; the last run picked 1.00 = old upper edge, so higher values were added (0.15 never won)
 DEFAULT = (0.0018, 1.00, 1.00)       # (xi, ridge, k)
@@ -404,6 +404,8 @@ BIG5_ALIAS = {
     "borussia dortmund": "Dortmund", "eintracht frankfurt": "Ein Frankfurt", "frankfurt": "Ein Frankfurt",
     "borussia monchengladbach": "M'gladbach", "gladbach": "M'gladbach", "bayer leverkusen": "Leverkusen", "vfb stuttgart": "Stuttgart",
     "bayern": "Bayern Munich", "paris saint germain": "Paris SG", "psg": "Paris SG", "olympique marseille": "Marseille",
+    "c palace": "Crystal Palace", "athletic": "Ath Bilbao", "deportivo": "La Coruna", "racing": "Santander", "rayo": "Vallecano",
+    "cologne": "FC Koln", "koln": "FC Koln", "1 fc koln": "FC Koln",
     "olympique lyonnais": "Lyon", "stade rennais": "Rennes", "stade brestois": "Brest", "losc lille": "Lille", "lille osc": "Lille",
 }
 

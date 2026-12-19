@@ -69,7 +69,7 @@ def fit(M, today):
     mu, ha, att, df = p[0], p[1], p[2:2+T], p[2+T:]
     lh, la = np.exp(mu + ha + att[hi] + df[ai]), np.exp(mu + att[ai] + df[hi])
     best, rho = -1e18, 0.0
-    for r in np.arange(-0.2, 0.0501, 0.02):                              # تصحيح Dixon-Coles للنتائج المنخفضة
+    for r in np.arange(-0.3, 0.0501, 0.02):                              # تصحيح Dixon-Coles للنتائج المنخفضة
         tau = np.ones(len(M)); a0, a1, b0, b1 = (hg == 0) & (ag == 0), (hg == 0) & (ag == 1), (hg == 1) & (ag == 0), (hg == 1) & (ag == 1)
         tau[a0] = 1 - lh[a0]*la[a0]*r; tau[a1] = 1 + lh[a1]*r; tau[b0] = 1 + la[b0]*r; tau[b1] = 1 - r
         if (tau <= 0).any(): continue
