@@ -79,7 +79,8 @@ def fit(d, asof, xi=None, ridge=None):
     return {"mu": float(mu), "ha": float(ha), "rho": est_rho(lh, la, gh, ga, w),
             "att": dict(zip(teams, att)), "def": dict(zip(teams, de)), "n": n}
 
-def sw(n): return min(1.0, (n/(n+20))/0.75)          # same small-sample shrinkage as the app
+SWC = 10                                              # must equal SWC in index.html, otherwise the backtest scores different numbers than the app shows
+def sw(n): return min(1.0, (n/(n+SWC))/0.75)          # small-sample shrinkage, identical to the app
 
 def grid(lh, la, rho):
     k = np.arange(N); lg = np.array([math.lgamma(i+1) for i in k])
